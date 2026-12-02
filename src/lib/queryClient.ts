@@ -6,6 +6,8 @@ import { ApiError } from '@/api/errors'
 
 import { getStorage, storageKeys } from './storage'
 
+type PersistedQueryClient = Parameters<typeof persistQueryClient>[0]['queryClient']
+
 const MAX_RETRIES = 2
 const CACHE_MAX_AGE = 7 * 24 * 60 * 60 * 1000
 const PERSIST_THROTTLE = 0
@@ -34,7 +36,8 @@ export async function persistQueryCache(queryClient: QueryClient): Promise<void>
   if (storage === null) return
 
   const [, restored] = persistQueryClient({
-    queryClient,
+    // vue-query's QueryClient wraps filter args in MaybeRefDeep, which the core type no longer accepts structurally.
+    queryClient: queryClient as unknown as PersistedQueryClient,
     persister: createSyncStoragePersister({
       storage,
       key: storageKeys.queryCache,
